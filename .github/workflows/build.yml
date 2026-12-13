@@ -1,0 +1,40 @@
+
+name: Build Meituan Coin Helper
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+
+      - name: Prepare Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract source ZIP
+        run: |
+          unzip -q meituan_coin_helper_source_v0_1.zip -d source
+          ls -la source
+
+      - name: Build APK
+        uses: gradle/gradle-build-action@v3
+        with:
+          gradle-version: '8.7'
+          build-root-directory: source
+          arguments: assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: meituan-coin-helper-apk
+          path: source/app/build/outputs/apk/debug/app-debug.apk
